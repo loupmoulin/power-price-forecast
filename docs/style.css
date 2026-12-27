@@ -165,3 +165,54 @@ code { background: #e2e8f0; border-radius: 5px; padding: 1px 6px; font-size: 0.8
   .hero { grid-template-columns: 1fr; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  max-width: 1240px; margin: 0 auto;
+  padding: 18px clamp(14px, 4vw, 56px) 0;
+}
+.tab-btn {
+  border: 1.5px solid var(--accent); background: #ffffff; color: var(--accent);
+  border-radius: 999px; padding: 9px 20px;
+  font-size: 1rem; font-weight: 800; cursor: pointer;
+}
+.tab-btn.active { background: var(--accent); color: #ffffff; }
+.tab-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Theory tab */
+.theory-intro p { max-width: 92ch; }
+.theory-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px;
+}
+.theory-grid article p { color: #33415e; margin: 0; max-width: 68ch; }
+.merit-figure { margin: 18px 0; }
+.merit-figure svg { width: 100%; height: auto; display: block; }
+.merit-figure figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+.axis-line { stroke: #94a3b8; stroke-width: 1.5; }
+.supply-line { stroke: #16213a; stroke-width: 2.5; stroke-linejoin: round; }
+.step { opacity: 0.55; }
+.step-renew { fill: #0e9f6e; }
+.step-nuclear { fill: #2563eb; }
+.step-coal { fill: #64748b; }
+.step-gas { fill: #f59e0b; }
+.step-peaker { fill: #dc2626; }
+.demand-line { stroke-width: 2.5; stroke-dasharray: 6 4; }
+.demand-low { stroke: #0e9f6e; }
+.demand-high { stroke: #dc2626; }
+.demand-low-dot { fill: #0e9f6e; stroke: #ffffff; stroke-width: 2; }
+.demand-high-dot { fill: #dc2626; stroke: #ffffff; stroke-width: 2; }
+.svg-label { fill: #16213a; font-size: 15px; font-weight: 700; }
+.svg-small { fill: #475569; font-size: 13px; }
+.glossary {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; margin: 0;
+}
+.glossary div { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.glossary dt { font-weight: 800; }
+.glossary dd { margin: 2px 0 0; color: #33415e; }
+
+@media (max-width: 860px) {
+  .theory-grid, .glossary { grid-template-columns: 1fr; }
+  .tab-btn { flex: 1 1 auto; }
+}

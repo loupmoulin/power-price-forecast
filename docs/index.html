@@ -48,7 +48,13 @@
   </div>
 </header>
 
+<nav class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button type="button" class="tab-btn active" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="panel-dashboard" data-tab="dashboard">Dashboard</button>
+  <button type="button" class="tab-btn" id="tab-theory" role="tab" aria-selected="false" aria-controls="panel-theory" data-tab="theory" tabindex="-1">Theory and glossary</button>
+</nav>
+
 <main>
+  <div id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
   <section class="controls" aria-label="Dashboard controls">
     <div class="control-group" role="group" aria-label="Zone">
       <button type="button" class="seg-btn" data-zone="FR">France (FR)</button>
@@ -155,6 +161,292 @@
       </table>
     </div>
     <p class="caption">Units EUR/MWh. Synthetic demo panel, 7,154 test hours per zone. Not market results.</p>
+  </section>
+  </div>
+
+  <section id="panel-theory" role="tabpanel" aria-labelledby="tab-theory" hidden>
+    <div class="panel theory-intro">
+      <h2>Theory and glossary <span class="tag">DEMO data</span></h2>
+      <p>
+        The short version: tomorrow's hourly electricity price is set today, around noon,
+        by an auction. Cheap power plants run first, expensive ones only if demand needs
+        them. Wind and solar push demand for other plants down. This project forecasts
+        that price using only information known before the auction, then checks itself
+        honestly on later hours it has never seen.
+      </p>
+      <p class="caption">
+        Reminder: every number in this repository is currently synthetic demo data,
+        clearly labelled DEMO. The theory below is real, the demo numbers are not
+        market results.
+      </p>
+    </div>
+
+    <section class="panel">
+      <h2>1. How the price is formed</h2>
+      <div class="theory-grid">
+        <article>
+          <h3>Day-ahead auction, SDAC</h3>
+          <p>
+            Day-ahead means bought and sold the day before delivery. In Europe the
+            Single Day-Ahead Coupling, SDAC, runs one auction around midday, Brussels
+            time, for each hour of tomorrow. Buyers and sellers submit curves, an
+            algorithm finds one clearing price per bidding zone, here FR and DE-LU.
+            Example: at Tuesday noon, the market fixes the price for Wednesday 08:00.
+          </p>
+        </article>
+        <article>
+          <h3>Merit order</h3>
+          <p>
+            Plants are stacked by marginal cost, the cost of one extra MWh. Wind and
+            solar cost almost nothing to run, then nuclear, coal, efficient gas,
+            finally gas peakers. The last plant needed to meet demand sets the price
+            for everyone. Demand is the vertical line in the chart: move it right,
+            a more expensive plant sets the price.
+          </p>
+        </article>
+      </div>
+      <figure class="merit-figure">
+        <svg viewBox="0 0 720 340" role="img" aria-labelledby="merit-title merit-desc">
+          <title id="merit-title">Merit order supply steps and two demand levels</title>
+          <desc id="merit-desc">Cheap renewables and nuclear first, then coal, gas and peakers. Low demand clears at a low price, high demand clears at a high price.</desc>
+          <line x1="70" y1="290" x2="680" y2="290" class="axis-line"/>
+          <line x1="70" y1="290" x2="70" y2="30" class="axis-line"/>
+          <text x="675" y="318" text-anchor="end" class="svg-label">Quantity needed, GW</text>
+          <text x="18" y="42" class="svg-label">Price</text>
+          <text x="18" y="60" class="svg-label">EUR/MWh</text>
+          <path d="M70 282 H230 V262 H360 V205 H500 V150 H590 V62 H680" fill="none" class="supply-line"/>
+          <rect x="70" y="282" width="160" height="8" class="step step-renew"/>
+          <rect x="230" y="262" width="130" height="28" class="step step-nuclear"/>
+          <rect x="360" y="205" width="140" height="85" class="step step-coal"/>
+          <rect x="500" y="150" width="90" height="140" class="step step-gas"/>
+          <rect x="590" y="62" width="90" height="228" class="step step-peaker"/>
+          <text x="82" y="272" class="svg-small">Wind, solar</text>
+          <text x="82" y="258" class="svg-small">near 0</text>
+          <text x="242" y="252" class="svg-small">Nuclear</text>
+          <text x="372" y="195" class="svg-small">Coal</text>
+          <text x="508" y="140" class="svg-small">Gas</text>
+          <text x="598" y="52" class="svg-small">Peakers</text>
+          <line x1="300" y1="290" x2="300" y2="262" class="demand-line demand-low"/>
+          <circle cx="300" cy="262" r="6" class="demand-dot demand-low-dot"/>
+          <text x="300" y="238" text-anchor="middle" class="svg-label">Low residual load</text>
+          <text x="300" y="254" text-anchor="middle" class="svg-small">low price</text>
+          <line x1="545" y1="290" x2="545" y2="150" class="demand-line demand-high"/>
+          <circle cx="545" cy="150" r="6" class="demand-dot demand-high-dot"/>
+          <text x="545" y="122" text-anchor="middle" class="svg-label">High residual load</text>
+          <text x="545" y="138" text-anchor="middle" class="svg-small">high price</text>
+        </svg>
+        <figcaption>
+          Stylised merit order, not to scale. The clearing price is where demand
+          meets the supply stack.
+        </figcaption>
+      </figure>
+      <div class="theory-grid">
+        <article>
+          <h3>Residual load</h3>
+          <p>
+            Residual load = forecast consumption minus forecast wind minus forecast
+            solar. It is what dispatchable plants, nuclear, hydro, gas and imports,
+            must still cover. Example: demand 60 GW, wind 15 GW, solar 10 GW,
+            residual load is 35 GW. It explains prices better than demand alone,
+            because a sunny windy Sunday can have normal demand and very low prices.
+          </p>
+        </article>
+        <article>
+          <h3>Negative prices</h3>
+          <p>
+            Electricity must balance in real time and cannot be stored at scale for
+            weeks. If wind and solar produce more than demand, some generators prefer
+            paying to inject rather than shutting down, because of technical limits,
+            subsidies or contracts. The price goes below zero. It is a signal of
+            surplus, not a data error.
+          </p>
+        </article>
+        <article>
+          <h3>Peak and off-peak</h3>
+          <p>
+            Peak hours have high demand, typically morning and early evening,
+            especially in winter. Off-peak hours are quiet, at night or on a sunny
+            midday in Germany. Same plants, different position on the merit order,
+            so prices can differ by a factor of several within one day.
+          </p>
+        </article>
+        <article>
+          <h3>Interconnections and congestion</h3>
+          <p>
+            Cables between zones let France export to Germany or the reverse. Trade
+            pulls prices together. When a cable is full, congestion, prices separate:
+            surplus power stays trapped in the cheap zone and can go negative there
+            while the neighbour stays expensive.
+          </p>
+        </article>
+        <article>
+          <h3>France vs Germany-Luxembourg</h3>
+          <p>
+            France has a large nuclear fleet, steadier output, more modulation limits
+            and maintenance seasons. DE-LU has much more wind and solar, so residual
+            load swings harder within the day and negative prices are more frequent.
+            Comparing both zones tests whether one pipeline generalises across regimes.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. How the forecast stays honest</h2>
+      <div class="theory-grid">
+        <article>
+          <h3>Ex-ante and cut-off</h3>
+          <p>
+            Ex-ante means known before the decision. To forecast day D at the D-1
+            midday auction, features must exist before that cut-off: forecast load,
+            forecast wind and solar, weather forecasts, calendar, past prices.
+            Actual generation on day D is forbidden, nobody knew it at auction time.
+          </p>
+        </article>
+        <article>
+          <h3>Leakage</h3>
+          <p>
+            Leakage is cheating by accident: using future information. Examples:
+            realised wind instead of its forecast, weather reanalysis instead of a
+            weather forecast, scaling data with the full sample mean, or random
+            shuffling of hours. It makes backtests look great and live results fail.
+          </p>
+        </article>
+        <article>
+          <h3>Lags 24h, 48h, 168h</h3>
+          <p>
+            A lag is a past value used as a feature. Price 24h ago is the same hour
+            yesterday, 48h is two days ago, 168h is the same hour last week. They
+            capture daily and weekly seasonality. Each lag must already be published
+            before the cut-off, otherwise even a lag can leak.
+          </p>
+        </article>
+        <article>
+          <h3>Walk-forward, expanding window</h3>
+          <p>
+            Train on the past, test on the next block, then expand the training window
+            and repeat. This imitates live use. Expanding keeps all history, useful
+            for rare regimes. A sliding window would forget old regimes, sometimes
+            better when the market changes fast.
+          </p>
+        </article>
+        <article>
+          <h3>Why not k-fold?</h3>
+          <p>
+            Random k-fold mixes future hours into training and past hours into test.
+            Electricity prices are strongly autocorrelated, so the model effectively
+            peeks at neighbours of the test hour. Scores look too good. Time order
+            must be respected.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Models and scores</h2>
+      <div class="theory-grid">
+        <article>
+          <h3>Naive baseline</h3>
+          <p>
+            The dumb forecast to beat, for example price equals the price 24h or 168h
+            ago. If a complex model cannot beat naive, it adds no value.
+          </p>
+        </article>
+        <article>
+          <h3>Ridge regression</h3>
+          <p>
+            A linear model with a penalty that shrinks coefficients. Fast, stable,
+            interpretable, robust when features are correlated. A strong transparent
+            benchmark before trusting anything fancier.
+          </p>
+        </article>
+        <article>
+          <h3>Gradient boosting</h3>
+          <p>
+            Many small decision trees, each correcting the previous errors. It captures
+            thresholds and interactions, for example residual load below a level plus
+            midday sun means negative prices. Weakness: trees extrapolate poorly
+            beyond prices seen in training.
+          </p>
+        </article>
+        <article>
+          <h3>MAE and RMSE</h3>
+          <p>
+            MAE is the average absolute error in EUR/MWh, easy to read. RMSE squares
+            errors first, so big misses on spikes hurt much more. Example: errors of
+            0 and 20 give MAE 10, but RMSE about 14. A desk watches both.
+          </p>
+        </article>
+        <article>
+          <h3>Precision and recall, negative prices</h3>
+          <p>
+            Recall: of all truly negative hours, how many did we catch? Precision:
+            of all hours we called negative, how many really were? Predicting
+            negative all the time gives 100 percent recall and useless precision.
+            Both are reported, never recall alone.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Limits and next steps</h2>
+      <div class="theory-grid">
+        <article>
+          <h3>Demo data limits</h3>
+          <p>
+            Current data is synthetic, generated by a stylised merit-order mechanism.
+            It proves the pipeline, charts and validation run end to end. It proves
+            nothing about real market performance, transaction costs or profit.
+            Never quote demo MAE as a market result.
+          </p>
+        </article>
+        <article>
+          <h3>Real data next</h3>
+          <p>
+            ENTSO-E Transparency Platform for day-ahead prices, load, wind and solar
+            forecasts, with a free token kept in an environment variable. Open-Meteo
+            archived weather forecasts, forecasts not reanalysis, to avoid weather
+            leakage. Then check time zones, daylight saving, missing hours and data
+            revisions, snapshot what was known at each cut-off, rerun walk-forward,
+            and only then remove the DEMO badge.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Glossary, A to Z</h2>
+      <dl class="glossary">
+        <div><dt>Autocorrelation</dt><dd>Nearby hours resemble each other. Ignoring it, for example with random k-fold, flatters scores.</dd></div>
+        <div><dt>Bidding zone</dt><dd>Area with one day-ahead price, here FR and DE-LU.</dd></div>
+        <div><dt>Clearing price</dt><dd>The single auction price where supply meets demand for one hour and zone.</dd></div>
+        <div><dt>Congestion</dt><dd>An interconnection cable is full, so prices in two zones can separate.</dd></div>
+        <div><dt>Cut-off</dt><dd>The last moment information may be used, here the day-ahead auction around midday D-1.</dd></div>
+        <div><dt>Day-ahead</dt><dd>Bought and sold the day before delivery, hour by hour.</dd></div>
+        <div><dt>Dispatchable</dt><dd>A plant whose output can be controlled, unlike wind and solar which depend on weather.</dd></div>
+        <div><dt>Ex-ante</dt><dd>Known before the decision. Forecasts are ex-ante, realisations are not.</dd></div>
+        <div><dt>Expanding window</dt><dd>Walk-forward training window that grows, keeping all past data.</dd></div>
+        <div><dt>Gradient boosting</dt><dd>Ensemble of small trees, each fixing previous errors. Strong on thresholds, weak on extrapolation.</dd></div>
+        <div><dt>Interconnection</dt><dd>Cross-border cable for importing and exporting electricity.</dd></div>
+        <div><dt>Lag</dt><dd>A past value used as a feature, here price 24h, 48h and 168h ago.</dd></div>
+        <div><dt>Leakage</dt><dd>Future information sneaking into training or features. The main trap in time-series backtests.</dd></div>
+        <div><dt>MAE</dt><dd>Mean absolute error, average miss in EUR/MWh.</dd></div>
+        <div><dt>Marginal cost</dt><dd>Cost of producing one extra MWh. It orders the merit order stack.</dd></div>
+        <div><dt>Merit order</dt><dd>Plants stacked cheapest first. The last one needed sets the price.</dd></div>
+        <div><dt>Naive baseline</dt><dd>Simple reference forecast, for example yesterday same hour. The bar to beat.</dd></div>
+        <div><dt>Negative price</dt><dd>Price below zero when surplus power cannot be stored or exported and generators pay to inject.</dd></div>
+        <div><dt>Off-peak</dt><dd>Low-demand hours, night or sunny midday. Prices usually lower.</dd></div>
+        <div><dt>Peak</dt><dd>High-demand hours, morning and early evening. Expensive plants set the price.</dd></div>
+        <div><dt>Precision</dt><dd>Share of predicted negative hours that were truly negative.</dd></div>
+        <div><dt>Recall</dt><dd>Share of truly negative hours that the model caught.</dd></div>
+        <div><dt>Residual load</dt><dd>Forecast demand minus forecast wind and solar. What other plants must cover.</dd></div>
+        <div><dt>Ridge</dt><dd>Regularised linear regression. Stable, fast, interpretable benchmark.</dd></div>
+        <div><dt>RMSE</dt><dd>Root mean squared error. Punishes large misses more than MAE.</dd></div>
+        <div><dt>SDAC</dt><dd>Single Day-Ahead Coupling, the European day-ahead auction mechanism.</dd></div>
+        <div><dt>Walk-forward</dt><dd>Train on past, test on next block, move forward. The honest time-series validation.</dd></div>
+      </dl>
+    </section>
   </section>
 </main>
 

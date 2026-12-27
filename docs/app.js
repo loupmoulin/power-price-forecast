@@ -290,6 +290,34 @@ function bindControls() {
   });
 }
 
+function bindTabs() {
+  const buttons = Array.from(document.querySelectorAll(".tab-btn"));
+  function activate(btn, focus) {
+    buttons.forEach((b) => {
+      const selected = b === btn;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-selected", String(selected));
+      b.tabIndex = selected ? 0 : -1;
+      document.getElementById(b.getAttribute("aria-controls")).hidden = !selected;
+    });
+    if (focus) btn.focus();
+    if (btn.dataset.tab === "dashboard" && state.data) render();
+  }
+  buttons.forEach((btn, i) => {
+    btn.addEventListener("click", () => activate(btn, false));
+    btn.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = buttons[(i + 1) % buttons.length];
+      if (e.key === "ArrowLeft") next = buttons[(i - 1 + buttons.length) % buttons.length];
+      if (e.key === "Home") next = buttons[0];
+      if (e.key === "End") next = buttons[buttons.length - 1];
+      if (next) { e.preventDefault(); activate(next, true); }
+    });
+  });
+}
+
+bindTabs();
+
 fetch("data/dashboard.json")
   .then((r) => {
     if (!r.ok) throw new Error("dashboard.json HTTP " + r.status);
