@@ -2,6 +2,8 @@
 
 Residual load, negative prices, and strict walk-forward validation.
 
+**Live dashboard:** https://loupmoulin.github.io/power-price-forecast/
+
 ## Why this project
 
 Day-ahead power desks forecast tomorrow's hourly prices from
@@ -158,7 +160,9 @@ power-price-forecast
 A static, showable dashboard lives in `docs/` (`index.html`, `app.js`,
 `style.css`, data in `docs/data/dashboard.json`). No backend, no API key,
 no heavy dependency: vanilla JavaScript and canvas charts. It shows a
-schematic clickable FR / DE-LU map, zone and model selectors, actual vs
+clickable FR / DE-LU map with real simplified borders (Natural Earth
+50m via world-atlas, public domain, simplified offline, no external
+tiles), zone and model selectors, actual vs
 forecast prices over a 14-day hourly window, residual load vs price,
 negative-price hours by month, and metric cards. The DEMO badge is on
 purpose: every number currently comes from the synthetic demo panel.
