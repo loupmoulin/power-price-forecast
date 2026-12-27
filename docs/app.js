@@ -217,6 +217,8 @@ function render() {
   });
   document.getElementById("map-fr").classList.toggle("active", state.zone === "FR");
   document.getElementById("map-de").classList.toggle("active", state.zone === "DE-LU");
+  document.getElementById("map-fr").setAttribute("aria-pressed", String(state.zone === "FR"));
+  document.getElementById("map-de").setAttribute("aria-pressed", String(state.zone === "DE-LU"));
   const meta = state.data.meta;
   document.getElementById("window-note").textContent =
     "Window " + meta.window_start_utc.slice(0, 10) + " to " +

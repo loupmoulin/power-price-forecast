@@ -70,17 +70,19 @@ h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.12; margin: 0 0 14px;
   padding: 14px 14px 8px;
   text-align: center;
 }
-#zone-map { width: 100%; max-width: 360px; height: auto; }
+#zone-map { width: 100%; max-width: 400px; height: auto; }
 .zone-shape {
-  fill: rgba(147,197,253,0.25);
+  fill: rgba(147,197,253,0.35);
   stroke: #bfdbfe;
-  stroke-width: 2;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
   cursor: pointer;
   transition: fill 0.15s ease;
 }
-.zone-shape:hover, .zone-shape:focus { fill: rgba(245,158,11,0.45); outline: none; }
-.zone-shape.active { fill: rgba(245,158,11,0.75); stroke: #fff7e0; }
-.zone-label { fill: #ffffff; font-size: 20px; font-weight: 800; pointer-events: none; }
+.zone-shape:hover { fill: rgba(245,158,11,0.45); }
+.zone-shape:focus { fill: rgba(245,158,11,0.45); stroke: #ffffff; stroke-width: 2.4; outline: none; }
+.zone-shape.active { fill: rgba(245,158,11,0.85); stroke: #fff7e0; }
+.zone-label { fill: #ffffff; font-size: 19px; font-weight: 800; pointer-events: none; text-shadow: 0 1px 3px rgba(15,23,42,0.6); }
 .city-dot { fill: #ffffff; }
 .city-label { fill: #dbeafe; font-size: 12px; pointer-events: none; }
 .map-note { color: #bfdbfe; font-size: 0.82rem; margin: 4px 0 6px; }
